@@ -1,0 +1,13 @@
+# Backend
+target/
+*.iml
+.idea/
+
+# Frontend
+node_modules/
+dist/
+
+# Entorno
+.env
+.vscode/
+.DS_Store
