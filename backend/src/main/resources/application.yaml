@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: reloop
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/reloop}
+    username: ${DB_USER:reloop}
+    password: ${DB_PASSWORD:reloop}
+  jpa:
+    hibernate:
+      ddl-auto: validate # Flyway crea las tablas; Hibernate solo comprueba que encajan
+    open-in-view: false # las entidades no salen de los servicios
+    properties:
+      hibernate.format_sql: true
+
+reloop:
+  jwt:
+    secreto: ${JWT_SECRET:cambia-este-secreto-por-uno-de-32-bytes-o-mas}
+    horas: 8
+  devoluciones:
+    plazo-dias: 30
+  demo:
+    datos: ${DEMO_DATOS:true}
