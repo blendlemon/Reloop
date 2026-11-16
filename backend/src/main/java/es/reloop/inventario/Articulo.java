@@ -1,0 +1,165 @@
+package es.reloop.inventario;
+
+import es.reloop.comun.ReglaNegocioException;
+import es.reloop.compras.Compra;
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "articulo")
+public class Articulo {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "compra_id")
+    private Compra compra;
+
+    @Column(nullable = false)
+    private String descripcion;
+    @Column(nullable = false)
+    private String categoria;
+    private String marca;
+    private String modelo;
+    private String numeroSerie;
+    private String rasgos;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Conservacion conservacion;
+
+    @Column(nullable = false)
+    private BigDecimal precioCompra;
+    @Column(nullable = false)
+    private BigDecimal precioVenta;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private EstadoArticulo estado;
+
+    @Column(nullable = false)
+    private LocalDateTime fechaAlta;
+
+    @Version // bloqueo optimista: regla V5
+    private Long version;
+
+    protected Articulo() {
+    } // lo exige JPA
+
+    public Articulo(Compra compra, String descripcion, String categoria, Conservacion conservacion,
+            BigDecimal precioCompra, BigDecimal precioVenta) {
+        this.compra = compra;
+        this.descripcion = descripcion;
+        this.categoria = categoria;
+        this.conservacion = conservacion;
+        this.precioCompra = precioCompra;
+        this.precioVenta = precioVenta;
+        this.estado = EstadoArticulo.EN_TIENDA;
+        this.fechaAlta = LocalDateTime.now();
+    }
+
+    public void vender() {
+        exigirEstado(EstadoArticulo.EN_TIENDA, "vender");
+        estado = EstadoArticulo.VENDIDO;
+    }
+
+    public void volverATienda() { // anulación de venta o devolución apta
+        exigirEstado(EstadoArticulo.VENDIDO, "devolver");
+        estado = EstadoArticulo.EN_TIENDA;
+    }
+
+    public void retirarTrasDevolucion() { // devolución no apta
+        exigirEstado(EstadoArticulo.VENDIDO, "retirar tras devolución");
+        estado = EstadoArticulo.RETIRADO;
+    }
+
+    public void retirar() {
+        exigirEstado(EstadoArticulo.EN_TIENDA, "retirar");
+        estado = EstadoArticulo.RETIRADO;
+    }
+
+    public void reactivar() {
+        exigirEstado(EstadoArticulo.RETIRADO, "reactivar");
+        estado = EstadoArticulo.EN_TIENDA;
+    }
+
+    public void anular() {
+        exigirEstado(EstadoArticulo.EN_TIENDA, "anular");
+        estado = EstadoArticulo.ANULADO;
+    }
+
+    public BigDecimal cambiarPrecio(BigDecimal nuevo) {
+        exigirEstado(EstadoArticulo.EN_TIENDA, "cambiar el precio de");
+        BigDecimal anterior = precioVenta;
+        precioVenta = nuevo;
+        return anterior;
+    }
+
+    private void exigirEstado(EstadoArticulo esperado, String accion) {
+        if (estado != esperado) {
+            throw new ReglaNegocioException("No se puede %s el artículo %d: está %s".formatted(accion, id, estado));
+        }
+    }
+
+    // getters
+
+    public Long getId() {
+        return id;
+    }
+
+    public Compra getCompra() {
+        return compra;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public String getCategoria() {
+        return categoria;
+    }
+
+    public String getMarca() {
+        return marca;
+    }
+
+    public String getModelo() {
+        return modelo;
+    }
+
+    public String getNumeroSerie() {
+        return numeroSerie;
+    }
+
+    public String getRasgos() {
+        return rasgos;
+    }
+
+    public Conservacion getConservacion() {
+        return conservacion;
+    }
+
+    public BigDecimal getPrecioCompra() {
+        return precioCompra;
+    }
+
+    public BigDecimal getPrecioVenta() {
+        return precioVenta;
+    }
+
+    public EstadoArticulo getEstado() {
+        return estado;
+    }
+
+    public LocalDateTime getFechaAlta() {
+        return fechaAlta;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+}
