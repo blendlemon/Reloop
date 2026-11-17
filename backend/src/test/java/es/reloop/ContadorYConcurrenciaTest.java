@@ -12,7 +12,13 @@ import es.reloop.comun.ReglaNegocioException;
 import es.reloop.inventario.Articulo;
 import es.reloop.inventario.ArticuloRepository;
 import es.reloop.inventario.EstadoArticulo;
+import es.reloop.seguridad.Usuario;
 import es.reloop.seguridad.UsuarioRepository;
+import es.reloop.ventas.LineaVentaRequest;
+import es.reloop.ventas.MetodoPago;
+import es.reloop.ventas.NuevaVentaRequest;
+import es.reloop.ventas.VentaService;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,6 +44,7 @@ class ContadorYConcurrenciaTest {
     @Autowired VendedorRepository vendedores;
     @Autowired CompraRepository compras;
     @Autowired ArticuloRepository articulos;
+    @Autowired VentaService ventas;
 
     private TransactionTemplate transaccion() {
         return new TransactionTemplate(transacciones);
@@ -45,6 +52,27 @@ class ContadorYConcurrenciaTest {
 
     private long valorDelContador(String nombre) {
         return jdbc.queryForObject("SELECT valor FROM contador WHERE nombre = ?", Long.class, nombre);
+    }
+
+    @Test
+    void unaVentaConUnArticuloNoDisponibleNoVendeNinguno() { // caso 4 de la guía (V2)
+        Usuario usuario = transaccion().execute(e -> usuarios.save(DatosPrueba.usuario()));
+        List<Long> ids = transaccion().execute(e -> {
+            Compra compra = compras.save(compraCon(vendedores.save(DatosPrueba.vendedor()), usuario, 2));
+            compra.getArticulos().get(1).retirar(); // el segundo no está disponible
+            return compra.getArticulos().stream().map(Articulo::getId).toList();
+        });
+        long ticketAntes = valorDelContador("TICKET");
+
+        assertThatThrownBy(() -> ventas.vender(new NuevaVentaRequest(MetodoPago.EFECTIVO, List.of(
+                new LineaVentaRequest(ids.get(0), null),
+                new LineaVentaRequest(ids.get(1), null))), usuario))
+                .isInstanceOf(ReglaNegocioException.class);
+
+        // El primero ya se había marcado VENDIDO en memoria, pero el rollback lo deshace todo
+        EstadoArticulo primero = transaccion().execute(e -> articulos.findById(ids.get(0)).orElseThrow().getEstado());
+        assertThat(primero).isEqualTo(EstadoArticulo.EN_TIENDA);
+        assertThat(valorDelContador("TICKET")).isEqualTo(ticketAntes); // sin huecos en los tickets
     }
 
     @Test

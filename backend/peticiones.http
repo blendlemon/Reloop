@@ -1,0 +1,276 @@
+# Peticiones de prueba de la API de Reloop
+# VS Code: extensión «REST Client» (Huachao Mao). Pulsa «Send Request» encima de cada petición.
+# Antes: base de datos y API arrancadas.
+
+@base = http://localhost:8080/api
+@admin = {{loginAdmin.response.body.$.token}}
+@empleado = {{loginEmpleado.response.body.$.token}}
+
+# Los ids se toman de la última respuesta de las peticiones con nombre (@name):
+#   «Registrar compra» (compra)      → el artículo con el que se prueban inventario y ventas
+#   «Compra para anular» (compraAnular) → una compra aparte, para no anular el artículo de las pruebas
+#   «Vender» (venta) y «Venta para anular» (ventaAnular, con el segundo artículo de la compra)
+# Lanza cada una antes que las que usan sus ids.
+@compraId = {{compraAnular.response.body.$.id}}
+@articuloId = {{compra.response.body.$.articulos[0].id}}
+@articuloId2 = {{compra.response.body.$.articulos[1].id}}
+@ventaId = {{venta.response.body.$.id}}
+@ventaAnularId = {{ventaAnular.response.body.$.id}}
+@lineaId = {{venta.response.body.$.lineas[0].id}}
+
+########################################################################
+# AUTENTICACIÓN (lanza estas dos primero: las demás usan su token)
+########################################################################
+
+### Login administrador
+# @name loginAdmin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@reloop.es", "password": "admin123" }
+
+### Login empleado
+# @name loginEmpleado
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "empleado@reloop.es", "password": "empleado123" }
+
+### Login incorrecto → 401
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@reloop.es", "password": "mala" }
+
+### Sin token → 401
+GET {{base}}/articulos
+
+########################################################################
+# COMPRAS
+########################################################################
+
+### Buscar vendedor por documento (404 hasta registrar una compra con este DNI: es lo esperado)
+GET {{base}}/vendedores?documento=12345678Z
+Authorization: Bearer {{empleado}}
+
+### Registrar compra con dos artículos → 201 y dos entradas del libro
+# @name compra
+POST {{base}}/compras
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{
+  "vendedor": {
+    "nombre": "Lucía",
+    "apellidos": "Pérez Varela",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "12345678Z",
+    "domicilio": "Rúa Real 12, Pontevedra",
+    "telefono": null
+  },
+  "articulos": [
+    {
+      "descripcion": "PlayStation 4 Slim 500 GB",
+      "categoria": "Consolas",
+      "marca": "Sony",
+      "modelo": "CUH-2216A",
+      "numeroSerie": "MB123456789",
+      "rasgos": "Rayada en la tapa",
+      "conservacion": "BUENO",
+      "precioCompra": 80.00,
+      "precioVenta": 140.00
+    },
+    {
+      "descripcion": "Reloj Casio G-Shock",
+      "categoria": "Relojes",
+      "marca": "Casio",
+      "modelo": "GA-100",
+      "numeroSerie": null,
+      "rasgos": "Correa nueva",
+      "conservacion": "MUY_BUENO",
+      "precioCompra": 25.00,
+      "precioVenta": 55.00
+    }
+  ]
+}
+
+### Compra con datos no válidos → 400 con los campos erróneos
+POST {{base}}/compras
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{ "vendedor": { "nombre": "" }, "articulos": [] }
+
+### Listar compras
+GET {{base}}/compras?pagina=0
+Authorization: Bearer {{empleado}}
+
+### Compra para anular (aparte: así el artículo de «Registrar compra» sigue EN_TIENDA)
+# @name compraAnular
+POST {{base}}/compras
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{
+  "vendedor": {
+    "nombre": "Lucía",
+    "apellidos": "Pérez Varela",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "12345678Z",
+    "domicilio": "Rúa Real 12, Pontevedra"
+  },
+  "articulos": [
+    {
+      "descripcion": "Auriculares registrados por error",
+      "categoria": "Audio",
+      "conservacion": "ACEPTABLE",
+      "precioCompra": 5.00,
+      "precioVenta": 12.00
+    }
+  ]
+}
+
+### Anular compra como empleado → 403
+POST {{base}}/compras/{{compraId}}/anulacion
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{ "motivo": "Error de registro" }
+
+### Anular compra como administrador → 200 (409 si algún artículo ya no está en tienda)
+POST {{base}}/compras/{{compraId}}/anulacion
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{ "motivo": "Error de registro" }
+
+### Anular la misma compra otra vez → 409
+POST {{base}}/compras/{{compraId}}/anulacion
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{ "motivo": "Error de registro" }
+
+########################################################################
+# INVENTARIO
+########################################################################
+
+### Buscar artículos en tienda
+GET {{base}}/articulos?estado=EN_TIENDA&texto=play&pagina=0
+Authorization: Bearer {{empleado}}
+
+### Ficha del artículo con historial
+GET {{base}}/articulos/{{articuloId}}
+Authorization: Bearer {{empleado}}
+
+### Cambiar precio de venta
+PATCH {{base}}/articulos/{{articuloId}}/precio
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{ "precioVenta": 129.90 }
+
+### Retirar artículo (administrador)
+POST {{base}}/articulos/{{articuloId}}/retirada
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{ "motivo": "DETERIORO", "detalle": "No enciende" }
+
+### Reactivar artículo (administrador)
+POST {{base}}/articulos/{{articuloId}}/reactivacion
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{ "detalle": "Reparado" }
+
+########################################################################
+# VENTAS
+########################################################################
+
+### Vender un artículo (precio vacío = precio de venta del artículo)
+# @name venta
+POST {{base}}/ventas
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{
+  "metodoPago": "EFECTIVO",
+  "lineas": [
+    { "articuloId": {{articuloId}}, "precio": 120.00 }
+  ]
+}
+
+### Vender otra vez el mismo artículo → 409
+POST {{base}}/ventas
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{ "metodoPago": "TARJETA", "lineas": [ { "articuloId": {{articuloId}}, "precio": null } ] }
+
+### Listar ventas
+GET {{base}}/ventas?pagina=0
+Authorization: Bearer {{empleado}}
+
+### Detalle de venta
+GET {{base}}/ventas/{{ventaId}}
+Authorization: Bearer {{empleado}}
+
+### Ticket en PDF
+GET {{base}}/ventas/{{ventaId}}/ticket
+Authorization: Bearer {{empleado}}
+
+### Devolución de una línea (vuelve a tienda) → 201
+POST {{base}}/ventas/{{ventaId}}/devoluciones
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{ "lineaId": {{lineaId}}, "motivo": "No le funciona el mando", "destino": "EN_TIENDA" }
+
+### Devolver la misma línea otra vez → 409
+POST {{base}}/ventas/{{ventaId}}/devoluciones
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{ "lineaId": {{lineaId}}, "motivo": "Otra vez", "destino": "EN_TIENDA" }
+
+### Anular una venta con devoluciones → 409 (regla D2)
+POST {{base}}/ventas/{{ventaId}}/anulacion
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{ "motivo": "Artículo equivocado" }
+
+### Venta para anular (aparte: el segundo artículo de «Registrar compra»)
+# @name ventaAnular
+POST {{base}}/ventas
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{ "metodoPago": "TARJETA", "lineas": [ { "articuloId": {{articuloId2}} } ] }
+
+### Anular venta como empleado → 403
+POST {{base}}/ventas/{{ventaAnularId}}/anulacion
+Authorization: Bearer {{empleado}}
+Content-Type: application/json
+
+{ "motivo": "Artículo equivocado" }
+
+### Anular venta como administrador → 200 (mismo día y sin devoluciones; el artículo vuelve a tienda)
+POST {{base}}/ventas/{{ventaAnularId}}/anulacion
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{ "motivo": "Artículo equivocado" }
+
+########################################################################
+# LIBRO REGISTRO
+########################################################################
+
+### Consultar por fechas
+GET {{base}}/libro?desde=2026-11-01&hasta=2026-11-30
+Authorization: Bearer {{empleado}}
+
+### Exportar CSV
+GET {{base}}/libro/exportacion?desde=2026-11-01&hasta=2026-11-30
+Authorization: Bearer {{empleado}}

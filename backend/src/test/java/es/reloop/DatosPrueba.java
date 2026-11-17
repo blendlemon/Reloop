@@ -32,7 +32,8 @@ public final class DatosPrueba {
     public static Compra compraCon(Vendedor vendedor, Usuario usuario, int n) {
         Compra compra = new Compra(vendedor, usuario);
         for (int i = 1; i <= n; i++) {
-            compra.anadirArticulo(new Articulo(compra, "Artículo " + i, "Electrónica", Conservacion.BUENO,
+            compra.anadirArticulo(new Articulo(compra, "Artículo " + i, "Electrónica",
+                    null, null, null, null, Conservacion.BUENO,
                     new BigDecimal("10.00"), new BigDecimal("25.00")));
         }
         return compra;

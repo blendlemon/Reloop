@@ -49,11 +49,16 @@ public class Articulo {
     protected Articulo() {
     } // lo exige JPA
 
-    public Articulo(Compra compra, String descripcion, String categoria, Conservacion conservacion,
+    public Articulo(Compra compra, String descripcion, String categoria, String marca, String modelo,
+            String numeroSerie, String rasgos, Conservacion conservacion,
             BigDecimal precioCompra, BigDecimal precioVenta) {
         this.compra = compra;
         this.descripcion = descripcion;
         this.categoria = categoria;
+        this.marca = marca;
+        this.modelo = modelo;
+        this.numeroSerie = numeroSerie;
+        this.rasgos = rasgos;
         this.conservacion = conservacion;
         this.precioCompra = precioCompra;
         this.precioVenta = precioVenta;
