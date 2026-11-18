@@ -52,4 +52,12 @@ public class ArticuloController {
                                  @AuthenticationPrincipal Jwt jwt) {
         return servicio.reactivar(id, req.detalle(), usuarioActual.de(jwt));
     }
+
+    // Regla I2: corregir datos descriptivos con motivo (queda en el historial y en el libro)
+    @PatchMapping("/{id}/correccion")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ArticuloDto corregir(@PathVariable Long id, @Valid @RequestBody CorreccionArticuloRequest req,
+                                @AuthenticationPrincipal Jwt jwt) {
+        return servicio.corregir(id, req, usuarioActual.de(jwt));
+    }
 }

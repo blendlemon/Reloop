@@ -1,7 +1,9 @@
 package es.reloop.inventario;
 
+import es.reloop.comun.Cambios;
 import es.reloop.comun.ReglaNegocioException;
 import es.reloop.compras.Compra;
+import es.reloop.libro.EntradaLibro;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -45,6 +47,10 @@ public class Articulo {
 
     @Version // bloqueo optimista: regla V5
     private Long version;
+
+    // Lado inverso: la columna articulo_id está en la tabla entrada_libro
+    @OneToOne(mappedBy = "articulo", fetch = FetchType.LAZY)
+    private EntradaLibro entradaLibro;
 
     protected Articulo() {
     } // lo exige JPA
@@ -97,15 +103,35 @@ public class Articulo {
     }
 
     public BigDecimal cambiarPrecio(BigDecimal nuevo) {
-        exigirEstado(EstadoArticulo.EN_TIENDA, "cambiar el precio de");
+        exigirEstado(EstadoArticulo.EN_TIENDA, "cambiar el precio");
         BigDecimal anterior = precioVenta;
         precioVenta = nuevo;
         return anterior;
     }
 
+    /**
+     * Regla I2: corrige los datos descriptivos y devuelve qué cambió (anterior → nuevo).
+     * Los precios y el estado no se tocan aquí: tienen sus propias operaciones.
+     */
+    public Cambios corregir(String descripcion, String categoria, String marca, String modelo,
+            String numeroSerie, String rasgos, Conservacion conservacion) {
+        if (estado == EstadoArticulo.ANULADO) {
+            throw new ReglaNegocioException("No se puede corregir: el artículo %d está ANULADO".formatted(id));
+        }
+        Cambios cambios = new Cambios();
+        this.descripcion = cambios.campo("Descripción", this.descripcion, descripcion);
+        this.categoria = cambios.campo("Categoría", this.categoria, categoria);
+        this.marca = cambios.campo("Marca", this.marca, marca);
+        this.modelo = cambios.campo("Modelo", this.modelo, modelo);
+        this.numeroSerie = cambios.campo("Número de serie", this.numeroSerie, numeroSerie);
+        this.rasgos = cambios.campo("Rasgos", this.rasgos, rasgos);
+        this.conservacion = cambios.campo("Conservación", this.conservacion, conservacion);
+        return cambios;
+    }
+
     private void exigirEstado(EstadoArticulo esperado, String accion) {
         if (estado != esperado) {
-            throw new ReglaNegocioException("No se puede %s el artículo %d: está %s".formatted(accion, id, estado));
+            throw new ReglaNegocioException("No se puede %s: el artículo %d está %s".formatted(accion, id, estado));
         }
     }
 
@@ -167,4 +193,12 @@ public class Articulo {
         return version;
     }
 
+    public EntradaLibro getEntradaLibro() {
+        return entradaLibro;
+    }
+
+    /** Lo llama EntradaLibro al crearse, para que los dos lados de la relación coincidan en memoria. */
+    public void asignarEntradaLibro(EntradaLibro entrada) {
+        this.entradaLibro = entrada;
+    }
 }

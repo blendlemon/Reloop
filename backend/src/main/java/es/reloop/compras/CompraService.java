@@ -2,10 +2,13 @@ package es.reloop.compras;
 
 import es.reloop.libro.EntradaLibroRepository;
 import es.reloop.inventario.MovimientoRepository;
+import es.reloop.comun.Cambios;
 import es.reloop.comun.Contador;
 import es.reloop.comun.NoEncontradoException;
 import es.reloop.comun.Pagina;
+import es.reloop.comun.ReglaNegocioException;
 import es.reloop.inventario.Articulo;
+import es.reloop.inventario.ArticuloRepository;
 import es.reloop.inventario.Movimiento;
 import es.reloop.inventario.TipoMovimiento;
 import es.reloop.libro.EntradaLibro;
@@ -25,14 +28,48 @@ public class CompraService {
     private final Contador contador;
 
 
+    private final ArticuloRepository articulos;
+
     // Spring usa este constructor para inyectar las dependencias
     public CompraService(CompraRepository compras, VendedorRepository vendedores, EntradaLibroRepository libro,
-            MovimientoRepository movimientos, Contador contador) {
+            MovimientoRepository movimientos, Contador contador, ArticuloRepository articulos) {
         this.compras = compras;
         this.vendedores = vendedores;
         this.libro = libro;
         this.movimientos = movimientos;
         this.contador = contador;
+        this.articulos = articulos;
+    }
+
+    /**
+     * Regla I2 (solo administrador): corrige los datos del vendedor con motivo. Como esos datos
+     * figuran en el libro, se anota la corrección en la entrada de cada uno de sus artículos (L3)
+     * y en el historial de cada artículo (movimiento CORRECCION).
+     */
+    @Transactional
+    public VendedorDto corregirVendedor(Long id, CorreccionVendedorRequest req, Usuario usuario) {
+        Vendedor vendedor = vendedores.findById(id)
+                .orElseThrow(() -> new NoEncontradoException("Vendedor " + id));
+        String documento = req.numeroDocumento().strip();
+        vendedores.findByNumeroDocumento(documento)
+                .filter(otro -> !otro.getId().equals(id))
+                .ifPresent(otro -> {
+                    throw new ReglaNegocioException("Ya hay otro vendedor con el documento " + documento);
+                });
+
+        Cambios cambios = vendedor.corregir(req.nombre(), req.apellidos(), req.tipoDocumento(), documento,
+                req.domicilio(), req.telefono());
+        if (cambios.vacio()) {
+            throw new ReglaNegocioException("No hay ningún dato distinto que corregir");
+        }
+        String texto = "Vendedor · %s · Motivo: %s".formatted(cambios, req.motivo().strip());
+        for (Articulo articulo : articulos.findByCompraVendedorId(id)) {
+            movimientos.save(new Movimiento(articulo, TipoMovimiento.CORRECCION, usuario, Cambios.recortar(texto, 500)));
+            if (articulo.getEntradaLibro() != null) {
+                articulo.getEntradaLibro().anotar("Corrección: " + texto);
+            }
+        }
+        return VendedorDto.desde(vendedor);
     }
 
     

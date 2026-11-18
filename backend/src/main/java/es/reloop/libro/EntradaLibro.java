@@ -1,6 +1,7 @@
 package es.reloop.libro;
 
 import jakarta.persistence.*;
+import es.reloop.comun.Cambios;
 import es.reloop.inventario.Articulo;
 import java.time.LocalDateTime;
 
@@ -34,6 +35,7 @@ public class EntradaLibro {
         this.fechaHora = fechaHora;
         this.articulo = articulo;
         this.anulada = false;
+        articulo.asignarEntradaLibro(this);
     }
 
     public void anular(String motivo) {
@@ -41,8 +43,10 @@ public class EntradaLibro {
         anotar("Anulada: " + motivo);
     }
 
+    /** Añade una anotación (anulación o corrección); la entrada nunca se edita ni se borra (L3). */
     public void anotar(String texto) {
-        observaciones = (observaciones == null) ? texto : observaciones + " | " + texto;
+        String todo = (observaciones == null) ? texto : observaciones + " | " + texto;
+        observaciones = Cambios.recortar(todo, 1000); // VARCHAR(1000) en la tabla
     }
 
     public Long getId() {

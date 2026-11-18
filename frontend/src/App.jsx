@@ -3,9 +3,14 @@ import { AuthProvider, RutaProtegida } from './auth'
 import Layout from './componentes/Layout'
 import Login from './paginas/Login'
 import Inventario from './paginas/Inventario'
+import NuevaCompra from './paginas/NuevaCompra'
+import Articulo from './paginas/Articulo'
+import NuevaVenta from './paginas/NuevaVenta'
+import Ventas from './paginas/Ventas'
+import Venta from './paginas/Venta'
+import Libro from './paginas/Libro'
+import Compras from './paginas/Compras'
 
-// Las demás pantallas (Articulo, Compras, NuevaCompra, Ventas, NuevaVenta, Venta, Libro)
-// se añaden aquí en sus issues, dentro de <Layout />
 export default function App() {
   return (
     <BrowserRouter>
@@ -16,6 +21,13 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<Navigate to="/inventario" replace />} />
               <Route path="inventario" element={<Inventario />} />
+              <Route path="articulos/:id" element={<Articulo />} />
+              <Route path="compras" element={<Compras />} />
+              <Route path="compras/nueva" element={<NuevaCompra />} />
+              <Route path="ventas" element={<Ventas />} />
+              <Route path="ventas/nueva" element={<NuevaVenta />} />
+              <Route path="ventas/:id" element={<Venta />} />
+              <Route path="libro" element={<Libro />} />
               {/* Cualquier otra ruta: al inventario (y, sin sesión, RutaProtegida lleva a /login) */}
               <Route path="*" element={<Navigate to="/inventario" replace />} />
             </Route>

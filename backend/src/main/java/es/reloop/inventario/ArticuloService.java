@@ -1,7 +1,9 @@
 package es.reloop.inventario;
 
+import es.reloop.comun.Cambios;
 import es.reloop.comun.NoEncontradoException;
 import es.reloop.comun.Pagina;
+import es.reloop.comun.ReglaNegocioException;
 import es.reloop.seguridad.Usuario;
 import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
@@ -82,6 +84,26 @@ public class ArticuloService {
         Articulo articulo = cargar(id);
         articulo.reactivar(); // 409 si no está RETIRADO
         movimientos.save(new Movimiento(articulo, TipoMovimiento.REACTIVACION, usuario, detalle));
+        return ArticuloDto.desde(articulo);
+    }
+
+    /**
+     * Regla I2 (solo administrador): corrige los datos descriptivos con motivo. Deja rastro en el
+     * historial (movimiento CORRECCION) y en el libro, cuya entrada no se edita: se anota (L3).
+     */
+    @Transactional
+    public ArticuloDto corregir(Long id, CorreccionArticuloRequest req, Usuario usuario) {
+        Articulo articulo = cargar(id);
+        Cambios cambios = articulo.corregir(req.descripcion(), req.categoria(), req.marca(), req.modelo(),
+                req.numeroSerie(), req.rasgos(), req.conservacion()); // 409 si está ANULADO
+        if (cambios.vacio()) {
+            throw new ReglaNegocioException("No hay ningún dato distinto que corregir");
+        }
+        String texto = "%s · Motivo: %s".formatted(cambios, req.motivo().strip());
+        movimientos.save(new Movimiento(articulo, TipoMovimiento.CORRECCION, usuario, Cambios.recortar(texto, 500)));
+        if (articulo.getEntradaLibro() != null) {
+            articulo.getEntradaLibro().anotar("Corrección: " + texto);
+        }
         return ArticuloDto.desde(articulo);
     }
 

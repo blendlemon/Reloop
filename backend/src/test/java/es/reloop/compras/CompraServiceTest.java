@@ -80,6 +80,7 @@ class CompraServiceTest {
         ArticuloDto primero = compra.articulos().get(0);
         assertThat(primero.marca()).isEqualTo("Sony"); // los datos opcionales se guardan
         assertThat(primero.numeroSerie()).isEqualTo("SN-123");
+        assertThat(compra.articulos()).allMatch(a -> a.numeroLibro() != null); // la respuesta trae el número del libro
 
         List<Long> numeros = compra.articulos().stream()
                 .map(a -> libro.findByArticuloId(a.id()).orElseThrow().getNumero()).toList();

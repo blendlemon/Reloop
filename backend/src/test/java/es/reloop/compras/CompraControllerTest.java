@@ -74,7 +74,8 @@ class CompraControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estado").value("REGISTRADA"))
                 .andExpect(jsonPath("$.usuario").value("Empleado"))
-                .andExpect(jsonPath("$.articulos[0].estado").value("EN_TIENDA"));
+                .andExpect(jsonPath("$.articulos[0].estado").value("EN_TIENDA"))
+                .andExpect(jsonPath("$.articulos[0].numeroLibro").isNumber()); // el número del libro asignado
     }
 
     @Test

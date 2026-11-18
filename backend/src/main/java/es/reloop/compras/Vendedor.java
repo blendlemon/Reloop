@@ -1,5 +1,6 @@
 package es.reloop.compras;
 
+import es.reloop.comun.Cambios;
 import es.reloop.comun.ReglaNegocioException;
 import es.reloop.inventario.Articulo;
 import es.reloop.inventario.EstadoArticulo;
@@ -51,6 +52,19 @@ public class Vendedor {
         this.domicilio = domicilio;
         this.telefono = telefono;
         this.creadoEn = LocalDateTime.now();
+    }
+
+    /** Regla I2: corrige los datos del vendedor y devuelve qué cambió (anterior → nuevo). */
+    public Cambios corregir(String nombre, String apellidos, TipoDocumento tipoDocumento, String numeroDocumento,
+            String domicilio, String telefono) {
+        Cambios cambios = new Cambios();
+        this.nombre = cambios.campo("Nombre", this.nombre, nombre);
+        this.apellidos = cambios.campo("Apellidos", this.apellidos, apellidos);
+        this.tipoDocumento = cambios.campo("Tipo de documento", this.tipoDocumento, tipoDocumento);
+        this.numeroDocumento = cambios.campo("Número de documento", this.numeroDocumento, numeroDocumento);
+        this.domicilio = cambios.campo("Domicilio", this.domicilio, domicilio);
+        this.telefono = cambios.campo("Teléfono", this.telefono, telefono);
+        return cambios;
     }
 
     public Long getId() {

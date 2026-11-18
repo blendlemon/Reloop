@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 public record ArticuloDto(
         Long id,
         Long compraId,
+        Long numeroLibro,
         String descripcion,
         String categoria,
         String marca,
@@ -20,7 +21,8 @@ public record ArticuloDto(
         LocalDateTime fechaAlta) {
 
     public static ArticuloDto desde(Articulo a) {
-        return new ArticuloDto(a.getId(), a.getCompra().getId(), a.getDescripcion(), a.getCategoria(),
+        Long numeroLibro = a.getEntradaLibro() == null ? null : a.getEntradaLibro().getNumero();
+        return new ArticuloDto(a.getId(), a.getCompra().getId(), numeroLibro, a.getDescripcion(), a.getCategoria(),
                 a.getMarca(), a.getModelo(), a.getNumeroSerie(), a.getRasgos(), a.getConservacion(),
                 a.getPrecioCompra(), a.getPrecioVenta(), a.getEstado(), a.getFechaAlta());
     }
