@@ -1,0 +1,3 @@
+# node_modules se instala dentro de la imagen (los de Windows no sirven en Linux)
+node_modules/
+dist/

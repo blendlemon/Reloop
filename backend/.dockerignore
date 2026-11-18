@@ -1,0 +1,7 @@
+# No se copian a la imagen: los genera la propia compilación o no hacen falta
+target/
+.mvn/
+mvnw
+mvnw.cmd
+*.http
+HELP.md

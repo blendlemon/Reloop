@@ -1,3 +1,5 @@
+# Toda la aplicación con un solo comando:   docker compose up -d --build   →   http://localhost:8081
+# Partir de cero (borra los datos y vuelve a sembrar la demo):   docker compose down -v
 services:
   db:
     image: postgres:17
@@ -6,13 +8,32 @@ services:
       POSTGRES_USER: reloop
       POSTGRES_PASSWORD: ${DB_PASSWORD:-reloop}
     ports:
-      - "5432:5432"
+      - "5432:5432" # para desarrollar con la API fuera de Docker y para DBeaver
     volumes:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U reloop -d reloop"]
       interval: 5s
       retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/reloop
+      DB_PASSWORD: ${DB_PASSWORD:-reloop}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en el fichero .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Define ADMIN_PASSWORD en el fichero .env}
+      DEMO_DATOS: ${DEMO_DATOS:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - api
 
 volumes:
   dbdata:
