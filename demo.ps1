@@ -1,14 +1,15 @@
 ﻿# Arranca toda la aplicación (base de datos, API y web) con un solo comando.
 #
-#   .\demo.ps1                  Parte de cero: borra los datos y vuelve a sembrar la demo
-#   .\demo.ps1 -ConservarDatos  Reconstruye y arranca sin borrar la base de datos
+#   .\demo.ps1               Reconstruye y arranca conservando los datos
+#   .\demo.ps1 -BorrarDatos  Parte de cero: borra los datos y vuelve a sembrar la demo
+#                            (antes de la exposición, para empezar con datos limpios)
 #
 # Las imágenes se construyen con «docker build» y no con «docker compose up --build»:
 # en Windows, Docker Compose v5 construye con «bake», que pide un permiso de lectura
 # de los Dockerfile que no puede conceder, y la construcción falla.
 
 param(
-    [switch]$ConservarDatos
+    [switch]$BorrarDatos
 )
 
 $ErrorActionPreference = 'Stop'
@@ -39,12 +40,13 @@ Paso 'Construyendo la imagen de la web (frontend)'
 Ejecutar docker build -t reloop-web ./frontend
 
 # 3. Contenedores
-if ($ConservarDatos) {
-    Paso 'Parando los contenedores (se conservan los datos)'
-    Ejecutar docker compose down
-} else {
+if ($BorrarDatos) {
     Paso 'Parando los contenedores y borrando los datos (se vuelve a sembrar la demo)'
     Ejecutar docker compose down -v
+} else {
+    # La primera vez, sin base de datos previa, la demo se siembra igualmente
+    Paso 'Parando los contenedores (se conservan los datos)'
+    Ejecutar docker compose down
 }
 
 Paso 'Arrancando base de datos, API y web'
