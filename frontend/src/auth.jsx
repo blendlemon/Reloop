@@ -13,8 +13,10 @@ export function AuthProvider({ children }) {
   async function login(email, password) {
     const r = await api('/auth/login', { method: 'POST', body: { email, password } })
     sessionStorage.setItem('token', r.token)
-    sessionStorage.setItem('usuario', JSON.stringify({ nombre: r.nombre, rol: r.rol }))
-    setUsuario({ nombre: r.nombre, rol: r.rol })
+    // El email se guarda en minúsculas, igual que en el backend
+    const datos = { nombre: r.nombre, rol: r.rol, email: email.trim().toLowerCase() }
+    sessionStorage.setItem('usuario', JSON.stringify(datos))
+    setUsuario(datos)
   }
 
   function logout() {

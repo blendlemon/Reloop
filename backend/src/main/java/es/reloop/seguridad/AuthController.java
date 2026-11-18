@@ -35,7 +35,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest req) {
-        Usuario u = usuarios.findByEmail(req.email())
+        Usuario u = usuarios.findByEmail(UsuarioService.normalizarEmail(req.email()))
                 .filter(Usuario::isActivo)
                 .filter(x -> passwordEncoder.matches(req.password(), x.getPasswordHash()))
                 .orElseThrow(() -> new ResponseStatusException(

@@ -10,6 +10,7 @@ const ENLACES = [
   { a: '/ventas', texto: 'Ventas', exacto: true },
   { a: '/libro', texto: 'Libro registro' },
   { a: '/compras', texto: 'Compras', exacto: true },
+  { a: '/usuarios', texto: 'Usuarios', soloAdmin: true },
 ]
 
 export default function Layout() {
@@ -33,7 +34,7 @@ export default function Layout() {
           </button>
           <div id="menu" className={`collapse navbar-collapse ${menuAbierto ? 'show' : ''}`}>
             <ul className="navbar-nav me-auto">
-              {ENLACES.map(e => (
+              {ENLACES.filter(e => !e.soloAdmin || usuario.rol === 'ADMIN').map(e => (
                 <li key={e.a} className="nav-item">
                   <NavLink to={e.a} end={e.exacto} className="nav-link" onClick={() => setMenuAbierto(false)}>
                     {e.texto}

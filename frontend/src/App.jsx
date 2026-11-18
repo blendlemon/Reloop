@@ -10,6 +10,7 @@ import Ventas from './paginas/Ventas'
 import Venta from './paginas/Venta'
 import Libro from './paginas/Libro'
 import Compras from './paginas/Compras'
+import Usuarios from './paginas/Usuarios'
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
               <Route path="ventas/nueva" element={<NuevaVenta />} />
               <Route path="ventas/:id" element={<Venta />} />
               <Route path="libro" element={<Libro />} />
+              <Route path="usuarios" element={<Usuarios />} />
               {/* Cualquier otra ruta: al inventario (y, sin sesión, RutaProtegida lleva a /login) */}
               <Route path="*" element={<Navigate to="/inventario" replace />} />
             </Route>

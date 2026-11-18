@@ -21,6 +21,11 @@ public class DatosIniciales implements CommandLineRunner {
     @Value("${reloop.demo.datos:true}") // del application.yaml; en las pruebas vale false
     private boolean conDatosDemo;
 
+    // Contraseña del primer administrador: en producción, la variable de entorno ADMIN_PASSWORD.
+    // Ese administrador da de alta después al resto de usuarios desde la pantalla «Usuarios».
+    @Value("${reloop.admin.password:admin123}")
+    private String passwordAdmin;
+
     public DatosIniciales(UsuarioRepository usuarios, CompraRepository compras,
                           PasswordEncoder passwordEncoder, DatosDemo datosDemo) {
         this.usuarios = usuarios;
@@ -44,7 +49,7 @@ public class DatosIniciales implements CommandLineRunner {
             return; // ya existen: no duplicar en cada arranque
         }
         usuarios.save(new Usuario("Administración", "admin@reloop.es",
-                passwordEncoder.encode("admin123"), Rol.ADMIN));
+                passwordEncoder.encode(passwordAdmin), Rol.ADMIN));
         usuarios.save(new Usuario("Empleado", "empleado@reloop.es",
                 passwordEncoder.encode("empleado123"), Rol.EMPLEADO));
     }

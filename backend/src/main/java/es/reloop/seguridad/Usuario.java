@@ -60,4 +60,17 @@ public class Usuario {
     public boolean isActivo() {
         return activo;
     }
+
+    // Un usuario no se borra: tiene compras y ventas a su nombre. Se desactiva y deja de poder entrar.
+    public void desactivar() {
+        this.activo = false;
+    }
+
+    public void reactivar() {
+        this.activo = true;
+    }
+
+    public void cambiarPassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }
