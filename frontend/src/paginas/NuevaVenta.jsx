@@ -106,7 +106,7 @@ export default function NuevaVenta() {
             <div className="card-body">
               <input type="search" className="form-control mb-3" value={texto} autoFocus
                      onChange={e => setTexto(e.target.value)}
-                     placeholder="Buscar por descripción, marca, modelo o número de serie" />
+                     placeholder="Buscar por descripción, categoría, marca, modelo o nº de serie (sin importar tildes ni erratas)" />
               {resultado?.error && <div className="alert alert-danger py-2">{resultado.error}</div>}
               {buscando && !resultado && <div className="spinner-border spinner-border-sm text-secondary" role="status" />}
               {resultado && resultado.articulos.length === 0 && !resultado.error && (

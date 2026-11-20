@@ -29,7 +29,7 @@ Proyecto de fin de ciclo del CS de Desarrollo de Aplicaciones Web (IES Chan do M
 |---|---|
 | **Compras** | Compra a un particular de uno o varios artículos en una sola operación. El vendedor se identifica por su documento (DNI, NIE o pasaporte): si ya existe, sus datos se rellenan solos. Lista de compras y anulación. |
 | **Libro registro** | Una entrada por artículo con número correlativo y sin huecos, creada sola al registrar la compra. Consulta por fechas y exportación a CSV (se abre en Excel o LibreOffice con tildes y columnas correctas). |
-| **Inventario** | Búsqueda por texto (descripción, marca, modelo o número de serie) y filtro por estado, con paginación. Ficha de cada artículo con sus datos, su vendedor y su historial completo en línea de tiempo. |
+| **Inventario** | Búsqueda por texto en descripción, categoría, marca, modelo y número de serie, sin distinguir mayúsculas ni tildes y tolerando erratas («playstacion» encuentra «PlayStation»), con los resultados más parecidos primero. Filtro por estado y paginación. Ficha de cada artículo con sus datos, su vendedor y su historial completo en línea de tiempo. |
 | **Precios y estados** | Cambio del precio de venta, retirada y reactivación de artículos, y corrección de datos mal registrados. Todo queda en el historial. |
 | **Ventas** | Venta de uno o varios artículos con precio editable (descuentos), pago en efectivo o con tarjeta y ticket en PDF. Lista de ventas y detalle. |
 | **Devoluciones y anulaciones** | Devolución por línea dentro de plazo, con destino a elegir (vuelve a la tienda o se retira). Anulación de una venta del mismo día. |

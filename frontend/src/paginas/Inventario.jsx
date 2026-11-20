@@ -70,7 +70,7 @@ export default function Inventario() {
           <label htmlFor="texto" className="visually-hidden">Buscar</label>
           <input id="texto" type="search" className="form-control" value={texto}
                  onChange={e => cambiarTexto(e.target.value)}
-                 placeholder="Buscar por descripción, marca, modelo o número de serie" />
+                 placeholder="Buscar por descripción, categoría, marca, modelo o nº de serie (sin importar tildes ni erratas)" />
         </div>
       </div>
 
