@@ -70,6 +70,8 @@ La interfaz oculta lo que cada rol no puede hacer, pero **el control real está 
 
 **Nada se borra.** Las anulaciones y correcciones dejan rastro en el historial del artículo y se anotan en las observaciones del libro registro. El número de una entrada del libro nunca se reutiliza.
 
+El detalle de cada regla (C1–C5, L1–L3, I1–I3, V1–V5, D1–D3, VE1–VE3 y U1–U3), con dónde se aplica en el código y qué prueba la comprueba, está en [docs/reglas.md](docs/reglas.md).
+
 | Regla (código) | Detalle |
 |---|---|
 | Compra (C1–C4) | Un vendedor y al menos un artículo. Compra, artículos y entradas del libro se guardan en una sola transacción: o todo o nada. |
@@ -342,7 +344,7 @@ Reloop/
 │       ├── App.jsx           rutas
 │       ├── componentes/      barra de navegación, modal, paginación…
 │       └── paginas/          una pantalla por fichero
-└── docs/                     documentación del proyecto
+└── docs/                     reglas de negocio (reglas.md) y diario de desarrollo
 ```
 
 ---
