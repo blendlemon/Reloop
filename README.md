@@ -28,6 +28,7 @@ Proyecto de fin de ciclo del CS de Desarrollo de Aplicaciones Web (IES Chan do M
 | Módulo | Funciones |
 |---|---|
 | **Compras** | Compra a un particular de uno o varios artículos en una sola operación. El vendedor se identifica por su documento (DNI, NIE o pasaporte): si ya existe, sus datos se rellenan solos. Lista de compras y anulación. |
+| **Vendedores** | Lista con búsqueda por nombre, apellidos o documento y ficha de cada vendedor con sus compras y el historial de cambios de sus datos. El administrador los edita indicando si han cambiado (mudanza, teléfono nuevo) o si se tomaron mal. |
 | **Libro registro** | Una entrada por artículo con número correlativo y sin huecos, creada sola al registrar la compra. Consulta por fechas y exportación a CSV (se abre en Excel o LibreOffice con tildes y columnas correctas). |
 | **Inventario** | Búsqueda por texto en descripción, categoría, marca, modelo y número de serie, sin distinguir mayúsculas ni tildes y tolerando erratas («playstacion» encuentra «PlayStation»), con los resultados más parecidos primero. Filtro por estado y paginación. Ficha de cada artículo con sus datos, su vendedor y su historial completo en línea de tiempo. |
 | **Precios y estados** | Cambio del precio de venta, retirada y reactivación de artículos, y corrección de datos mal registrados. Todo queda en el historial. |
@@ -44,7 +45,8 @@ Proyecto de fin de ciclo del CS de Desarrollo de Aplicaciones Web (IES Chan do M
 | Cambiar el precio de venta, registrar devoluciones, descargar tickets | ✔ | ✔ |
 | Anular compras y ventas | | ✔ |
 | Retirar y reactivar artículos | | ✔ |
-| Corregir datos de un artículo o de un vendedor | | ✔ |
+| Consultar vendedores y su historial | ✔ | ✔ |
+| Corregir datos de un artículo y editar los de un vendedor | | ✔ |
 | Ver las estadísticas de ventas y compras | | ✔ |
 | Gestionar usuarios | | ✔ |
 
@@ -78,7 +80,8 @@ La interfaz oculta lo que cada rol no puede hacer, pero **el control real está 
 | Venta simultánea | Bloqueo optimista con `@Version`: si dos personas venden el mismo artículo a la vez, la segunda recibe un aviso y el artículo no se vende dos veces. |
 | Devolución | Por línea, una sola vez, sobre una venta completada y dentro del plazo (30 días, configurable). El importe devuelto es el precio de la línea. |
 | Anulación de venta | Solo el administrador, el mismo día y si ninguna línea tiene devolución. Sirve para errores del registro; si el cliente devuelve algo, se usa la devolución. |
-| Corrección | Solo el administrador y con motivo. Se anota el valor anterior y el nuevo en el historial y en el libro. Si se corrige un vendedor, se anota en el libro de todos sus artículos. |
+| Corrección de un artículo | Solo el administrador y con motivo. Se anota el valor anterior y el nuevo en el historial y en el libro. |
+| Datos del vendedor en el libro | Cada entrada guarda los datos del vendedor **tal como eran al hacer la compra**. Si el vendedor se muda o cambia de teléfono, sus compras anteriores no cambian en el libro y las nuevas llevan los datos nuevos. Si un dato se tomó mal, se corrige en el libro de todas sus compras, con una anotación. Todo cambio queda en el historial del vendedor. |
 
 ---
 
@@ -279,7 +282,9 @@ Todas las rutas empiezan por `/api` y, salvo el *login*, necesitan la cabecera `
 |---|---|---|
 | `POST /auth/login` | — | `{ email, password }` → `{ token, nombre, rol }` |
 | `GET /vendedores?documento=…` | Todos | Vendedor por documento, para autocompletar (404 si no existe) |
-| `PATCH /vendedores/{id}/correccion` | Admin | Corrige los datos del vendedor, con motivo |
+| `GET /vendedores/lista?texto=&pagina=0` | Todos | Lista con búsqueda por nombre, apellidos o documento |
+| `GET /vendedores/{id}` | Todos | Datos, compras e historial de cambios |
+| `PATCH /vendedores/{id}` | Admin | Cambia los datos: `tipo` `ACTUALIZACION` (ha cambiado) o `CORRECCION` (se tomó mal), con motivo |
 | `POST /compras` | Todos | Registra la compra, sus artículos y sus entradas del libro |
 | `GET /compras?pagina=0` | Todos | Lista paginada, la más reciente primero |
 | `POST /compras/{id}/anulacion` | Admin | `{ motivo }` |

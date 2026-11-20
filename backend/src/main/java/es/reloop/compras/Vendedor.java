@@ -54,8 +54,12 @@ public class Vendedor {
         this.creadoEn = LocalDateTime.now();
     }
 
-    /** Regla I2: corrige los datos del vendedor y devuelve qué cambió (anterior → nuevo). */
-    public Cambios corregir(String nombre, String apellidos, TipoDocumento tipoDocumento, String numeroDocumento,
+    /** Campos del vendedor que figuran en el libro registro (L2). El teléfono no está. */
+    public static final String[] CAMPOS_DEL_LIBRO = {
+        "Nombre", "Apellidos", "Tipo de documento", "Número de documento", "Domicilio" };
+
+    /** Cambia los datos del vendedor y devuelve qué cambió (anterior → nuevo). */
+    public Cambios cambiarDatos(String nombre, String apellidos, TipoDocumento tipoDocumento, String numeroDocumento,
             String domicilio, String telefono) {
         Cambios cambios = new Cambios();
         this.nombre = cambios.campo("Nombre", this.nombre, nombre);

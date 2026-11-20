@@ -82,7 +82,7 @@ export default function Compras() {
                       </td>
                       <td className="d-none d-md-table-cell text-nowrap">{fechaHora(c.fechaHora)}</td>
                       <td>
-                        {c.vendedor.nombre} {c.vendedor.apellidos}
+                        <Link to={`/vendedores/${c.vendedor.id}`} className="text-reset">{c.vendedor.nombre} {c.vendedor.apellidos}</Link>
                         <div className="small text-muted text-nowrap">{c.vendedor.tipoDocumento} {c.vendedor.numeroDocumento}</div>
                       </td>
                       <td>

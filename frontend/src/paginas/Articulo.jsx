@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import EstadoArticulo from '../componentes/EstadoArticulo'
+import Campo from '../componentes/Campo'
 import Modal from '../componentes/Modal'
 import { CONSERVACIONES, MOTIVOS_RETIRADA, MOVIMIENTOS } from '../estados'
 import { diasDesde, euros, fechaHora } from '../formato'
@@ -15,7 +16,7 @@ export default function Articulo() {
 
   const [ficha, setFicha] = useState(null) // { articulo, historial }
   const [error, setError] = useState(null)
-  const [accion, setAccion] = useState(null) // 'precio' | 'retirar' | 'reactivar' | 'corregir' | 'vendedor' | null
+  const [accion, setAccion] = useState(null) // 'precio' | 'retirar' | 'reactivar' | 'corregir' | null
   const [aviso, setAviso] = useState(null)   // mensaje tras una acción correcta
 
   const cargar = useCallback(
@@ -113,13 +114,11 @@ export default function Articulo() {
             </div>
           </div>
 
-          {/* Vendedor: sus datos figuran en el libro registro */}
+          {/* Vendedor (sus datos actuales). Se editan desde su ficha */}
           <div className="card mt-3">
             <div className="card-header d-flex justify-content-between align-items-center">
               <span className="fw-semibold">Vendedor</span>
-              {esAdmin && (
-                <button className="btn btn-link btn-sm p-0" onClick={() => setAccion('vendedor')}>Corregir vendedor</button>
-              )}
+              <Link to={`/vendedores/${v.id}`} className="btn btn-link btn-sm p-0">Ver ficha</Link>
             </div>
             <div className="card-body">
               <dl className="row mb-0 small">
@@ -164,22 +163,7 @@ export default function Articulo() {
       {accion === 'corregir' && (
         <CorregirArticulo articulo={a} onCerrar={() => setAccion(null)} onHecho={hecho} />
       )}
-      {accion === 'vendedor' && (
-        <CorregirVendedor vendedor={v} onCerrar={() => setAccion(null)} onHecho={hecho} />
-      )}
     </>
-  )
-}
-
-/** Campo de texto de un formulario de corrección, con su error si la API lo rechaza */
-function Campo({ id, etiqueta, valor, onChange, error, ...props }) {
-  return (
-    <div className="mb-2">
-      <label htmlFor={id} className="form-label small mb-1">{etiqueta}</label>
-      <input id={id} className={`form-control form-control-sm ${error ? 'is-invalid' : ''}`}
-             value={valor ?? ''} onChange={e => onChange(e.target.value)} {...props} />
-      {error && <div className="invalid-feedback">{error}</div>}
-    </div>
   )
 }
 
@@ -221,50 +205,6 @@ function CorregirArticulo({ articulo, onCerrar, onHecho }) {
       <Campo id="c-rasgos" etiqueta="Rasgos" valor={datos.rasgos} onChange={cambiar('rasgos')} error={errores.rasgos} />
       <Campo id="c-motivo" etiqueta="Motivo de la corrección *" valor={datos.motivo} onChange={cambiar('motivo')}
              error={errores.motivo} placeholder="Por ejemplo: errata al registrar la marca" required />
-    </Modal>
-  )
-}
-
-/** Regla I2 (administrador): corrige los datos del vendedor; se anota en el libro de todos sus artículos */
-function CorregirVendedor({ vendedor, onCerrar, onHecho }) {
-  const [datos, setDatos] = useState({
-    nombre: vendedor.nombre, apellidos: vendedor.apellidos, tipoDocumento: vendedor.tipoDocumento,
-    numeroDocumento: vendedor.numeroDocumento, domicilio: vendedor.domicilio, telefono: vendedor.telefono ?? '',
-    motivo: '',
-  })
-  const [errores, setErrores] = useState({})
-  const { enviando, error, enviar } = useAccion()
-  const cambiar = campo => valor => setDatos(d => ({ ...d, [campo]: valor }))
-
-  return (
-    <Modal titulo="Corregir datos del vendedor" textoConfirmar="Guardar corrección"
-           onCerrar={onCerrar} enviando={enviando} error={error}
-           onConfirmar={() => enviar(
-             () => api(`/vendedores/${vendedor.id}/correccion`, {
-               method: 'PATCH', body: { ...datos, telefono: datos.telefono.trim() || null },
-             }).catch(e => { setErrores(e.campos ?? {}); throw e }),
-             () => onHecho('Vendedor corregido. La corrección consta en el libro de todos sus artículos.'))}>
-      <p className="small text-muted">
-        Afecta a todas las compras de este vendedor: se anota en la entrada del libro de cada artículo.
-      </p>
-      <div className="row g-2">
-        <div className="col-5"><Campo id="v-nombre" etiqueta="Nombre" valor={datos.nombre} onChange={cambiar('nombre')} error={errores.nombre} /></div>
-        <div className="col-7"><Campo id="v-apellidos" etiqueta="Apellidos" valor={datos.apellidos} onChange={cambiar('apellidos')} error={errores.apellidos} /></div>
-        <div className="col-5">
-          <label htmlFor="v-tipo" className="form-label small mb-1">Documento</label>
-          <select id="v-tipo" className="form-select form-select-sm mb-2" value={datos.tipoDocumento}
-                  onChange={e => cambiar('tipoDocumento')(e.target.value)}>
-            <option value="DNI">DNI</option>
-            <option value="NIE">NIE</option>
-            <option value="PASAPORTE">Pasaporte</option>
-          </select>
-        </div>
-        <div className="col-7"><Campo id="v-numero" etiqueta="Número" valor={datos.numeroDocumento} onChange={cambiar('numeroDocumento')} error={errores.numeroDocumento} /></div>
-      </div>
-      <Campo id="v-domicilio" etiqueta="Domicilio" valor={datos.domicilio} onChange={cambiar('domicilio')} error={errores.domicilio} />
-      <Campo id="v-telefono" etiqueta="Teléfono" valor={datos.telefono} onChange={cambiar('telefono')} error={errores.telefono} type="tel" />
-      <Campo id="v-motivo" etiqueta="Motivo de la corrección *" valor={datos.motivo} onChange={cambiar('motivo')}
-             error={errores.motivo} placeholder="Por ejemplo: domicilio mal copiado del DNI" required />
     </Modal>
   )
 }

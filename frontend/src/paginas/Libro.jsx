@@ -112,7 +112,7 @@ export default function Libro() {
                     <td className={tachado}>{e.rasgos ?? '—'}</td>
                     <td className={`text-end text-nowrap ${tachado}`}>{euros(e.precioPagado)}</td>
                     <td className={tachado}>
-                      {e.vendedor}
+                      <Link to={`/vendedores/${e.vendedorId}`} className="text-reset">{e.vendedor}</Link>
                       <div className="text-muted text-nowrap">{e.tipoDocumento} {e.numeroDocumento}</div>
                     </td>
                     <td className={tachado}>{e.domicilio}</td>

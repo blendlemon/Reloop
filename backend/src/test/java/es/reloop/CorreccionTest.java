@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import es.reloop.compras.ArticuloRequest;
 import es.reloop.compras.CompraDto;
 import es.reloop.compras.CompraService;
-import es.reloop.compras.CorreccionVendedorRequest;
 import es.reloop.compras.NuevaCompraRequest;
 import es.reloop.compras.TipoDocumento;
 import es.reloop.compras.VendedorRequest;
@@ -130,40 +129,7 @@ class CorreccionTest {
                 .isInstanceOf(ReglaNegocioException.class);
     }
 
-    // ---------- Vendedor ----------
-
-    private CorreccionVendedorRequest vendedor(String documento, String domicilio) {
-        return new CorreccionVendedorRequest("Luis", "García", TipoDocumento.DNI, documento, domicilio, null,
-                "Domicilio mal copiado");
-    }
-
-    @Test
-    void corregirUnVendedorAnotaLasEntradasDeTodosSusArticulos() {
-        String documento = compra.vendedor().numeroDocumento();
-
-        compras.corregirVendedor(compra.vendedor().id(), vendedor(documento, "C/ Mayor 10, 2.º B"), admin);
-        releer();
-
-        assertThat(compras.buscarVendedor(documento).domicilio()).isEqualTo("C/ Mayor 10, 2.º B");
-        for (int i = 0; i < 2; i++) {
-            assertThat(entrada(articulo(i)).getObservaciones())
-                    .isEqualTo("Corrección: Vendedor · Domicilio: C/ Mayor 1 → C/ Mayor 10, 2.º B · Motivo: Domicilio mal copiado");
-            assertThat(historial(articulo(i))).last()
-                    .extracting(MovimientoDto::tipo).isEqualTo(TipoMovimiento.CORRECCION);
-        }
-    }
-
-    @Test
-    void noSePuedeUsarElDocumentoDeOtroVendedor() { // numero_documento es UNIQUE
-        String otro = DatosPrueba.unico();
-        compras.registrar(new NuevaCompraRequest(
-                new VendedorRequest("Ana", "Soto", TipoDocumento.DNI, otro, "C/ Sol 2", null),
-                List.of(articulo("Reloj", "Casio"))), admin);
-
-        assertThatThrownBy(() -> compras.corregirVendedor(compra.vendedor().id(), vendedor(otro, "C/ Mayor 1"), admin))
-                .isInstanceOf(ReglaNegocioException.class)
-                .hasMessageContaining(otro);
-    }
+    // Los cambios de datos de un vendedor se prueban en compras/VendedorTest
 
     @Test
     void lasAnotacionesSeAcumulanSinPasarDelTamanoDeLaColumna() {
@@ -189,12 +155,6 @@ class CorreccionTest {
     void soloElAdministradorCorrige() throws Exception {
         mvc.perform(patch("/api/articulos/{id}/correccion", articulo(0)).with(como("empleado@reloop.es", "EMPLEADO"))
                         .contentType(MediaType.APPLICATION_JSON).content(CUERPO_ARTICULO))
-                .andExpect(status().isForbidden());
-        mvc.perform(patch("/api/vendedores/{id}/correccion", compra.vendedor().id())
-                        .with(como("empleado@reloop.es", "EMPLEADO"))
-                        .contentType(MediaType.APPLICATION_JSON).content("""
-                                { "nombre": "Luis", "apellidos": "García", "tipoDocumento": "DNI",
-                                  "numeroDocumento": "X", "domicilio": "C/ Mayor 2", "motivo": "Errata" }"""))
                 .andExpect(status().isForbidden());
         mvc.perform(patch("/api/articulos/{id}/correccion", articulo(0)).with(como("admin@reloop.es", "ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON).content(CUERPO_ARTICULO))

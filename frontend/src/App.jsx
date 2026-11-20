@@ -12,6 +12,8 @@ import Venta from './paginas/Venta'
 import Libro from './paginas/Libro'
 import Compras from './paginas/Compras'
 import Usuarios from './paginas/Usuarios'
+import Vendedores from './paginas/Vendedores'
+import Vendedor from './paginas/Vendedor'
 // La pantalla de estadísticas lleva la librería de gráficas: se descarga solo al abrirla
 const Estadisticas = lazy(() => import('./paginas/Estadisticas'))
 
@@ -32,6 +34,8 @@ export default function App() {
               <Route path="ventas/nueva" element={<NuevaVenta />} />
               <Route path="ventas/:id" element={<Venta />} />
               <Route path="libro" element={<Libro />} />
+              <Route path="vendedores" element={<Vendedores />} />
+              <Route path="vendedores/:id" element={<Vendedor />} />
               <Route path="usuarios" element={<Usuarios />} />
               <Route path="estadisticas" element={
                 <Suspense fallback={<div className="text-center py-5"><div className="spinner-border text-secondary" role="status" /></div>}>

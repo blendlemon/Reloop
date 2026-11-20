@@ -1,7 +1,6 @@
 package es.reloop.libro;
 
 import es.reloop.compras.TipoDocumento;
-import es.reloop.compras.Vendedor;
 import es.reloop.inventario.Articulo;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -18,6 +17,7 @@ public record EntradaLibroDto(
         String numeroSerie,
         String rasgos,
         BigDecimal precioPagado,
+        Long vendedorId,
         String vendedor,
         TipoDocumento tipoDocumento,
         String numeroDocumento,
@@ -27,10 +27,11 @@ public record EntradaLibroDto(
 
     public static EntradaLibroDto desde(EntradaLibro e) {
         Articulo a = e.getArticulo();
-        Vendedor v = a.getCompra().getVendedor();
+        // El vendedor, tal como era al hacer la compra (copia guardada en la entrada), no el actual
         return new EntradaLibroDto(e.getNumero(), e.getFechaHora(), a.getId(), a.getCategoria(),
                 a.getDescripcion(), a.getMarca(), a.getModelo(), a.getNumeroSerie(), a.getRasgos(),
-                a.getPrecioCompra(), v.getNombre() + " " + v.getApellidos(), v.getTipoDocumento(),
-                v.getNumeroDocumento(), v.getDomicilio(), e.isAnulada(), e.getObservaciones());
+                a.getPrecioCompra(), a.getCompra().getVendedor().getId(),
+                e.getVendedorNombre() + " " + e.getVendedorApellidos(), e.getVendedorTipoDocumento(),
+                e.getVendedorNumeroDocumento(), e.getVendedorDomicilio(), e.isAnulada(), e.getObservaciones());
     }
 }

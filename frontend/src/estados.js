@@ -47,3 +47,17 @@ export const DESTINOS_DEVOLUCION = {
   EN_TIENDA: 'Vuelve a la tienda (se puede revender)',
   RETIRADO: 'Se retira (no se puede revender)',
 }
+
+// Por qué cambian los datos de un vendedor: decide qué pasa con el libro registro
+export const TIPOS_CAMBIO_VENDEDOR = {
+  ACTUALIZACION: {
+    texto: 'Ha cambiado',
+    ayuda: 'Se ha mudado, tiene teléfono nuevo… Sus compras anteriores conservan en el libro los datos de entonces.',
+    clase: 'text-bg-info',
+  },
+  CORRECCION: {
+    texto: 'Se tomó mal',
+    ayuda: 'El dato era incorrecto desde el principio. Se corrige también en el libro de todas sus compras, con una anotación.',
+    clase: 'text-bg-warning',
+  },
+}

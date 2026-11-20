@@ -10,6 +10,7 @@ const ENLACES = [
   { a: '/ventas', texto: 'Ventas', exacto: true },
   { a: '/libro', texto: 'Libro registro' },
   { a: '/compras', texto: 'Compras', exacto: true },
+  { a: '/vendedores', texto: 'Vendedores' },
   { a: '/estadisticas', texto: 'Estadísticas', soloAdmin: true },
   { a: '/usuarios', texto: 'Usuarios', soloAdmin: true },
 ]
