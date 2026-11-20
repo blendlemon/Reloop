@@ -21,7 +21,7 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * Datos de demostración (apartado 6.9). Se crean llamando a los servicios, no con SQL,
+ * Datos de demostración. Se crean llamando a los servicios, no con SQL,
  * para que el libro registro, el historial y los contadores queden coherentes.
  */
 @Component

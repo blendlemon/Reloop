@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Libro registro: lo consultan empleado y administrador (apartado 3.8). Fechas en formato 2026-11-30. */
+/** Libro registro: lo consultan empleado y administrador, según los roles. Fechas en formato 2026-11-30. */
 @RestController
 @RequestMapping("/api/libro")
 public class LibroController {

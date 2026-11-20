@@ -8,7 +8,7 @@ import es.reloop.comun.ReglaNegocioException;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
-/** Máquina de estados del artículo (apartado 3.2), sin base de datos. */
+/** Máquina de estados del artículo, sin base de datos. */
 class ArticuloTest {
 
     @Test
@@ -26,7 +26,7 @@ class ArticuloTest {
     }
 
     @Test
-    void noSeVendeRetiradoNiAnulado() { // caso 3 de la guía
+    void noSeVendeRetiradoNiAnulado() { // regla V2
         Articulo retirado = articuloEnTienda();
         retirado.retirar();
         assertThatThrownBy(retirado::vender).isInstanceOf(ReglaNegocioException.class);

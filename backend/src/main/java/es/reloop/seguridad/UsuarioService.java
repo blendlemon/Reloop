@@ -8,7 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Gestión de usuarios de la tienda: la hace su administrador (apartado 3.8). */
+/** Gestión de usuarios de la tienda: la hace su administrador, según los roles. */
 @Service
 public class UsuarioService {
 

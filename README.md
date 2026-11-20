@@ -64,23 +64,23 @@ La interfaz oculta lo que cada rol no puede hacer, pero **el control real está 
 | `EN_TIENDA` | `VENDIDO` | Venta |
 | `VENDIDO` | `EN_TIENDA` | Anulación de la venta, o devolución con destino «vuelve a la tienda» |
 | `VENDIDO` | `RETIRADO` | Devolución con destino «se retira» |
-| `EN_TIENDA` | `RETIRADO` | Retirada (administrador): deterioro, pérdida o robo, intervención policial, donación u otro |
-| `RETIRADO` | `EN_TIENDA` | Reactivación (administrador) |
+| `EN_TIENDA` | `RETIRADO` | Retirada (administrador, regla I3): deterioro, pérdida o robo, intervención policial, donación u otro |
+| `RETIRADO` | `EN_TIENDA` | Reactivación (administrador, regla I3) |
 | `EN_TIENDA` | `ANULADO` | Anulación de la compra (administrador). Es un estado final |
 
 **Nada se borra.** Las anulaciones y correcciones dejan rastro en el historial del artículo y se anotan en las observaciones del libro registro. El número de una entrada del libro nunca se reutiliza.
 
-| Regla | Detalle |
+| Regla (código) | Detalle |
 |---|---|
-| Compra | Un vendedor y al menos un artículo. Compra, artículos y entradas del libro se guardan en una sola transacción: o todo o nada. |
-| Anulación de compra | Solo el administrador, con motivo y solo si todos sus artículos siguen en tienda. Los artículos pasan a anulados y sus entradas del libro quedan marcadas, con el mismo número. |
-| Libro registro | Numeración correlativa sin huecos ni repetidos, también con varias compras a la vez (tabla `contador` bloqueada dentro de la transacción). |
-| Precios | El precio de venta solo cambia en artículos en tienda. El precio de compra no se cambia, porque figura en el libro. |
-| Venta | Cada artículo una vez por venta y solo si está en tienda: si uno no lo está, no se vende ninguno. Ticket correlativo con formato `T2026-000001`. |
-| Venta simultánea | Bloqueo optimista con `@Version`: si dos personas venden el mismo artículo a la vez, la segunda recibe un aviso y el artículo no se vende dos veces. |
-| Devolución | Por línea, una sola vez, sobre una venta completada y dentro del plazo (30 días, configurable). El importe devuelto es el precio de la línea. |
-| Anulación de venta | Solo el administrador, el mismo día y si ninguna línea tiene devolución. Sirve para errores del registro; si el cliente devuelve algo, se usa la devolución. |
-| Corrección de un artículo | Solo el administrador y con motivo. Se anota el valor anterior y el nuevo en el historial y en el libro. |
+| Compra (C1–C4) | Un vendedor y al menos un artículo. Compra, artículos y entradas del libro se guardan en una sola transacción: o todo o nada. |
+| Anulación de compra (C5) | Solo el administrador, con motivo y solo si todos sus artículos siguen en tienda. Los artículos pasan a anulados y sus entradas del libro quedan marcadas, con el mismo número. |
+| Libro registro (L1–L3) | Numeración correlativa sin huecos ni repetidos, también con varias compras a la vez (tabla `contador` bloqueada dentro de la transacción). |
+| Precios (I1–I2) | El precio de venta solo cambia en artículos en tienda. El precio de compra no se cambia, porque figura en el libro. |
+| Venta (V1–V4) | Cada artículo una vez por venta y solo si está en tienda: si uno no lo está, no se vende ninguno. Ticket correlativo con formato `T2026-000001`. |
+| Venta simultánea (V5) | Bloqueo optimista con `@Version`: si dos personas venden el mismo artículo a la vez, la segunda recibe un aviso y el artículo no se vende dos veces. |
+| Devolución (D1) | Por línea, una sola vez, sobre una venta completada y dentro del plazo (30 días, configurable). El importe devuelto es el precio de la línea. |
+| Anulación de venta (D2–D3) | Solo el administrador, el mismo día y si ninguna línea tiene devolución. Sirve para errores del registro; si el cliente devuelve algo, se usa la devolución. |
+| Corrección de un artículo (I2) | Solo el administrador y con motivo. Se anota el valor anterior y el nuevo en el historial y en el libro. |
 | Datos del vendedor en el libro | Cada entrada guarda los datos del vendedor **tal como eran al hacer la compra**. Si el vendedor se muda o cambia de teléfono, sus compras anteriores no cambian en el libro y las nuevas llevan los datos nuevos. Si un dato se tomó mal, se corrige en el libro de todas sus compras, con una anotación. Todo cambio queda en el historial del vendedor. |
 
 ---

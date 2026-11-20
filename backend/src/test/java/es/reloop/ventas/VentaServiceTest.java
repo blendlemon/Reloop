@@ -69,11 +69,11 @@ class VentaServiceTest {
         em.clear();
     }
 
-    // El caso 4 de la guía (V2: si un artículo no está disponible no se vende ninguno) necesita un
+    // La regla V2 (si un artículo no está disponible no se vende ninguno) necesita un
     // rollback real, así que está en ContadorYConcurrenciaTest, que no es @Transactional.
 
     @Test
-    void anularDevuelveLosArticulosATiendaYAnotaElHistorial() { // caso 8 de la guía (D2)
+    void anularDevuelveLosArticulosATiendaYAnotaElHistorial() { // regla D2
         VentaDto venta = venderLosDos();
         VentaDto anulada = servicio.anular(venta.id(), "Artículo equivocado", usuario);
 
@@ -95,7 +95,7 @@ class VentaServiceTest {
     }
 
     @Test
-    void devolucionDentroDePlazo() { // caso 5 de la guía (D1)
+    void devolucionDentroDePlazo() { // regla D1: plazo
         VentaDto venta = venderLosDos();
         Long lineaApta = venta.lineas().get(0).id();
         Long lineaRota = venta.lineas().get(1).id();
@@ -114,7 +114,7 @@ class VentaServiceTest {
     }
 
     @Test
-    void devolucionFueraDePlazo() { // caso 5 de la guía (D1)
+    void devolucionFueraDePlazo() { // regla D1: plazo
         VentaDto venta = venderLosDos();
         retrasarVenta(venta.id(), 31);
 
@@ -125,7 +125,7 @@ class VentaServiceTest {
     }
 
     @Test
-    void unaLineaNoSeDevuelveDosVeces() { // caso 6 de la guía
+    void unaLineaNoSeDevuelveDosVeces() { // regla D1: una sola vez por línea
         VentaDto venta = venderLosDos();
         DevolucionRequest req = new DevolucionRequest(venta.lineas().get(0).id(), "Defecto", DestinoDevolucion.RETIRADO);
         servicio.devolver(venta.id(), req, usuario);

@@ -55,7 +55,7 @@ class ContadorYConcurrenciaTest {
     }
 
     @Test
-    void unaVentaConUnArticuloNoDisponibleNoVendeNinguno() { // caso 4 de la guía (V2)
+    void unaVentaConUnArticuloNoDisponibleNoVendeNinguno() { // regla V2: todo o nada
         Usuario usuario = transaccion().execute(e -> usuarios.save(DatosPrueba.usuario()));
         List<Long> ids = transaccion().execute(e -> {
             Compra compra = compras.save(compraCon(vendedores.save(DatosPrueba.vendedor()), usuario, 2));
@@ -76,7 +76,7 @@ class ContadorYConcurrenciaTest {
     }
 
     @Test
-    void siLaTransaccionSeDeshaceElContadorNoAvanza() { // caso 2 de la guía (L1: sin huecos)
+    void siLaTransaccionSeDeshaceElContadorNoAvanza() { // regla L1: sin huecos
         long antes = valorDelContador("LIBRO");
 
         assertThatThrownBy(() -> transaccion().executeWithoutResult(estado -> {

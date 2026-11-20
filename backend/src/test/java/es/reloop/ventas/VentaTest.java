@@ -50,7 +50,7 @@ class VentaTest {
     }
 
     @Test
-    void anulacionDelMismoDiaDevuelveLosArticulosATienda() { // caso 8 de la guía
+    void anulacionDelMismoDiaDevuelveLosArticulosATienda() { // regla D2
         Venta venta = nuevaVenta();
         Articulo a = articuloEnTienda();
         venta.anadirLinea(a, a.getPrecioVenta());
@@ -82,7 +82,7 @@ class VentaTest {
     }
 
     @Test
-    void unaLineaNoSeDevuelveDosVeces() { // caso 6 de la guía
+    void unaLineaNoSeDevuelveDosVeces() { // regla D1: una sola vez por línea
         Venta venta = nuevaVenta();
         Articulo a = articuloEnTienda();
         LineaVenta linea = venta.anadirLinea(a, a.getPrecioVenta());

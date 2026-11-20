@@ -131,7 +131,7 @@ class CompraServiceTest {
     }
 
     @Test
-    void noSeAnulaUnaCompraConUnArticuloVendido() { // caso 7 de la guía
+    void noSeAnulaUnaCompraConUnArticuloVendido() { // regla C5
         CompraDto compra = registrar(DatosPrueba.unico(), 2);
         articulos.findById(compra.articulos().get(0).id()).orElseThrow().vender();
 

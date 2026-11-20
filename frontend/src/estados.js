@@ -1,4 +1,4 @@
-// Estados de un artículo (apartado 3.2): texto para la interfaz y color de Bootstrap
+// Estados de un artículo: texto para la interfaz y color de Bootstrap
 export const ESTADOS = {
   EN_TIENDA: { texto: 'En tienda', clase: 'text-bg-success' },
   VENDIDO: { texto: 'Vendido', clase: 'text-bg-primary' },

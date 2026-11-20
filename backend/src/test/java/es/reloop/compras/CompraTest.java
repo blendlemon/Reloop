@@ -32,7 +32,7 @@ class CompraTest {
     }
 
     @Test
-    void noSeAnulaConAlgunArticuloVendido() { // caso 7 de la guía
+    void noSeAnulaConAlgunArticuloVendido() { // regla C5
         Compra compra = compraCon(vendedor(), usuario(), 2);
         compra.getArticulos().get(0).vender();
 

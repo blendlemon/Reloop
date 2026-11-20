@@ -123,7 +123,7 @@ class RepositoriosTest {
     }
 
     @Test
-    void libroRegistroConNumerosConsecutivos() { // caso 1 de la guía (L1)
+    void libroRegistroConNumerosConsecutivos() { // regla L1
         Compra compra = compraGuardada(3);
         for (Articulo a : compra.getArticulos()) {
             libro.save(new EntradaLibro(contador.siguiente("LIBRO"), compra.getFechaHora(), a));
