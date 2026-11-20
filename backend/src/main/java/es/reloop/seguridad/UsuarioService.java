@@ -48,7 +48,7 @@ public class UsuarioService {
             throw new ReglaNegocioException("No puedes desactivar tu propio usuario");
         }
         Usuario u = cargar(id);
-        u.desactivar(); // su sesión deja de valer en la siguiente petición (UsuarioActual)
+        u.desactivar(); // ya no entra; con una sesión abierta, UsuarioActual le impide registrar operaciones
         return UsuarioDto.desde(u);
     }
 
