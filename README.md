@@ -33,6 +33,7 @@ Proyecto de fin de ciclo del CS de Desarrollo de Aplicaciones Web (IES Chan do M
 | **Precios y estados** | Cambio del precio de venta, retirada y reactivación de artículos, y corrección de datos mal registrados. Todo queda en el historial. |
 | **Ventas** | Venta de uno o varios artículos con precio editable (descuentos), pago en efectivo o con tarjeta y ticket en PDF. Lista de ventas y detalle. |
 | **Devoluciones y anulaciones** | Devolución por línea dentro de plazo, con destino a elegir (vuelve a la tienda o se retira). Anulación de una venta del mismo día. |
+| **Estadísticas** | Para el administrador: gráfica de ventas (separadas en efectivo y tarjeta) y compras por día o por mes, en el rango de fechas que se elija, con las cifras del periodo (ventas, reparto por método de pago, ticket medio, compras y devoluciones) y la tabla con los mismos datos. |
 | **Usuarios** | El administrador da de alta a los empleados, cambia contraseñas y desactiva cuentas. |
 
 ### Roles
@@ -44,6 +45,7 @@ Proyecto de fin de ciclo del CS de Desarrollo de Aplicaciones Web (IES Chan do M
 | Anular compras y ventas | | ✔ |
 | Retirar y reactivar artículos | | ✔ |
 | Corregir datos de un artículo o de un vendedor | | ✔ |
+| Ver las estadísticas de ventas y compras | | ✔ |
 | Gestionar usuarios | | ✔ |
 
 La interfaz oculta lo que cada rol no puede hacer, pero **el control real está en el servidor**: cada operación protegida comprueba el rol en la API.
@@ -99,7 +101,7 @@ La interfaz oculta lo que cada rol no puede hacer, pero **el control real está 
 | Capa | Tecnologías |
 |---|---|
 | Backend | Java 21, Spring Boot 4.1 (Web MVC, Data JPA, Validation, Security y OAuth2 Resource Server con JWT), Flyway, OpenPDF |
-| Frontend | React 19, Vite 8, React Router 8, Bootstrap 5.3 |
+| Frontend | React 19, Vite 8, React Router 8, Bootstrap 5.3, Recharts (gráficas) |
 | Base de datos | PostgreSQL 17 |
 | Pruebas | JUnit 5, AssertJ, MockMvc, Spring Security Test, Testcontainers |
 | Despliegue | Docker y Docker Compose, nginx |
@@ -299,6 +301,7 @@ Todas las rutas empiezan por `/api` y, salvo el *login*, necesitan la cabecera `
 | `POST /usuarios` | Admin | `{ nombre, email, password, rol }` |
 | `POST /usuarios/{id}/desactivacion` y `/reactivacion` | Admin | Impide o permite entrar |
 | `PUT /usuarios/{id}/password` | Admin | `{ password }` |
+| `GET /estadisticas?desde=&hasta=&agrupar=` | Admin | Ventas por método de pago, compras y devoluciones por día o mes (`agrupar`: `DIA` o `MES`; por defecto, por día hasta 62 días) |
 
 ---
 
@@ -318,6 +321,7 @@ Reloop/
 │       │   ├── inventario/   artículos, historial, precios, retiradas y correcciones
 │       │   ├── ventas/       ventas, devoluciones, anulaciones y ticket PDF
 │       │   ├── libro/        libro registro y exportación CSV
+│       │   ├── estadisticas/ ventas y compras por día o por mes (administrador)
 │       │   ├── seguridad/    login con JWT, roles y usuarios
 │       │   └── comun/        errores, contador correlativo, paginación y datos iniciales
 │       ├── main/resources/

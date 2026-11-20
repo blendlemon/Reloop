@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider, RutaProtegida } from './auth'
 import Layout from './componentes/Layout'
@@ -11,6 +12,8 @@ import Venta from './paginas/Venta'
 import Libro from './paginas/Libro'
 import Compras from './paginas/Compras'
 import Usuarios from './paginas/Usuarios'
+// La pantalla de estadísticas lleva la librería de gráficas: se descarga solo al abrirla
+const Estadisticas = lazy(() => import('./paginas/Estadisticas'))
 
 export default function App() {
   return (
@@ -30,6 +33,10 @@ export default function App() {
               <Route path="ventas/:id" element={<Venta />} />
               <Route path="libro" element={<Libro />} />
               <Route path="usuarios" element={<Usuarios />} />
+              <Route path="estadisticas" element={
+                <Suspense fallback={<div className="text-center py-5"><div className="spinner-border text-secondary" role="status" /></div>}>
+                  <Estadisticas />
+                </Suspense>} />
               {/* Cualquier otra ruta: al inventario (y, sin sesión, RutaProtegida lleva a /login) */}
               <Route path="*" element={<Navigate to="/inventario" replace />} />
             </Route>
