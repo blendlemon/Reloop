@@ -246,14 +246,14 @@ La interfaz oculta lo que cada rol no puede hacer, pero el control real está en
 - **Pruebas:** las pruebas de cada controlador que comprueban el `403` del empleado, por ejemplo `VentaControllerTest.elEmpleadoNoPuedeAnularDa403`.
 
 ### U2. Los usuarios no se borran
-Un usuario tiene compras y ventas a su nombre, así que no se borra: se **desactiva**. Un usuario desactivado no puede entrar ni registrar operaciones. Nadie puede desactivarse a sí mismo, para evitar que la tienda se quede sin administrador por un descuido.
-- **Dónde:** `UsuarioService` y `UsuarioActual`.
-- **Pruebas:** `UsuarioControllerTest.desactivarImpideEntrarYReactivarLoDevuelve`, `UsuarioControllerTest.elAdministradorNoSePuedeDesactivarASiMismo`.
+Un usuario tiene compras y ventas a su nombre, así que no se borra: se **desactiva**. Un usuario desactivado no puede entrar, y las sesiones que tuviera abiertas se cierran al instante: su token deja de valer para todo, también para consultar, y sigue sin valer aunque se le reactive (tendrá que volver a entrar). Nadie puede desactivarse a sí mismo, para evitar que la tienda se quede sin administrador por un descuido.
+- **Dónde:** `UsuarioService`, `Usuario.desactivar` y `ValidadorSesion`, que comprueba en cada petición la versión de sesión que lleva el token.
+- **Pruebas:** `UsuarioControllerTest.desactivarImpideEntrarYReactivarLoDevuelve`, `UsuarioControllerTest.elAdministradorNoSePuedeDesactivarASiMismo`, `SesionTest.alDesactivarloSuTokenDejaDeValerTambienParaConsultar`, `SesionTest.trasReactivarloElTokenAntiguoSigueSinValer`.
 
 ### U3. Credenciales
 - Las contraseñas tienen 8 caracteres o más y se guardan con BCrypt, nunca en claro.
 - El email se guarda en minúsculas y es único.
 - Si falla el login, el mensaje es el mismo tanto si el email no existe como si la contraseña es incorrecta, para no revelar qué cuentas existen.
-- La sesión es un token JWT que caduca a las 8 horas.
+- La sesión es un token JWT que caduca a las 8 horas. Cambiar la contraseña cierra las sesiones abiertas con la anterior (`SesionTest.alCambiarLaContrasenaSeCierranSusSesiones`).
 - **Dónde:** `UsuarioService`, `AuthController` y `SeguridadConfig`.
 - **Pruebas:** `UsuarioControllerTest.elUsuarioCreadoPuedeEntrar`, `UsuarioControllerTest.emailRepetidoYDatosNoValidos`.

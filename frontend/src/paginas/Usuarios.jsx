@@ -180,7 +180,7 @@ function CambiarEstado({ usuario, onCerrar, onHecho }) {
              () => api(`/usuarios/${usuario.id}/${desactivar ? 'desactivacion' : 'reactivacion'}`, { method: 'POST' }),
              () => onHecho(`${usuario.nombre} ${desactivar ? 'desactivado' : 'reactivado'}.`))}>
       {desactivar
-        ? <p className="mb-0">No podrá entrar ni, aunque tenga una sesión abierta, registrar compras, ventas ni otros cambios. Sus compras y ventas se conservan.</p>
+        ? <p className="mb-0">No podrá entrar y, si tiene una sesión abierta, se cerrará al instante. Sus compras y ventas se conservan.</p>
         : <p className="mb-0">Podrá volver a entrar con su contraseña de siempre.</p>}
     </Modal>
   )

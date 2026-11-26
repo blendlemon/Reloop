@@ -26,6 +26,11 @@ public class Usuario {
     @Column(nullable = false)
     private boolean activo;
 
+    // Va dentro del token (claim «sv»). Al desactivar o cambiar la contraseña sube, y todos los
+    // tokens emitidos antes dejan de valer (ValidadorSesion), aunque no hayan caducado.
+    @Column(nullable = false)
+    private int versionSesion;
+
     protected Usuario() {
     } // lo exige JPA
 
@@ -61,16 +66,24 @@ public class Usuario {
         return activo;
     }
 
+    public int getVersionSesion() {
+        return versionSesion;
+    }
+
     // Un usuario no se borra: tiene compras y ventas a su nombre. Se desactiva y deja de poder entrar.
+    // Sus sesiones abiertas se cierran: si después se le reactiva, tendrá que volver a entrar.
     public void desactivar() {
         this.activo = false;
+        this.versionSesion++;
     }
 
     public void reactivar() {
         this.activo = true;
     }
 
+    /** Con la contraseña nueva se cierran las sesiones abiertas con la anterior. */
     public void cambiarPassword(String passwordHash) {
         this.passwordHash = passwordHash;
+        this.versionSesion++;
     }
 }

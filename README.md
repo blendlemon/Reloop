@@ -352,7 +352,7 @@ Reloop/
 ## Seguridad y protección de datos
 
 - **Contraseñas** guardadas con BCrypt, nunca en claro.
-- **Sesión con JWT** firmado y con caducidad (8 horas). Un usuario desactivado ya no puede entrar ni registrar operaciones a su nombre (compras, ventas, devoluciones, cambios); las consultas de una sesión que ya tenía abierta siguen funcionando hasta que caduca el token.
+- **Sesión con JWT** firmado y con caducidad (8 horas). Además de la firma y la caducidad, en cada petición se comprueba que la sesión sigue viva: al desactivar a un usuario o cambiar su contraseña, todos sus tokens dejan de valer al instante, también para consultar (versión de sesión dentro del token).
 - **Control de acceso por rol en el servidor** en cada operación protegida.
 - **Validación de toda la entrada** y consultas parametrizadas con JPA, sin riesgo de inyección SQL.
 - **Secretos fuera del código**: van en variables de entorno, en un `.env` que no se sube al repositorio.

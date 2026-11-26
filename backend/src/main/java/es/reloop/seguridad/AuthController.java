@@ -48,6 +48,7 @@ public class AuthController {
                 .expiresAt(ahora.plus(horas, ChronoUnit.HOURS))
                 .subject(u.getEmail())
                 .claim("roles", List.of(u.getRol().name()))
+                .claim(ValidadorSesion.CLAIM_VERSION, u.getVersionSesion()) // ver ValidadorSesion
                 .build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(
                 JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
